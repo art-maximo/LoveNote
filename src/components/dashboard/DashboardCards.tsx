@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { CalendarDays, Check, FileText, ListChecks, ListTodo, History } from 'lucide-react';
+import { CalendarDays, Check, FileText, History, ListChecks, ListTodo } from 'lucide-react';
 import { CardBody, DashboardCard, DashboardRow } from './DashboardCard';
 import { useActivities } from '../../hooks/useActivities';
 import { useAuth } from '../../hooks/useAuth';
@@ -291,7 +291,7 @@ export function RecentActivityCard() {
   const activities = (query.data ?? []).slice(0, 8);
 
   return (
-    <DashboardCard title="Atividades recentes" icon={History}>
+    <DashboardCard title="Atividades recentes" icon={History} to="/atividades">
       <CardBody
         isPending={query.isPending}
         isError={query.isError}

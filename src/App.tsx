@@ -10,6 +10,7 @@ import { NotesPage } from './pages/NotesPage';
 import { NoteDetailPage } from './pages/NoteDetailPage';
 import { PlansPage } from './pages/PlansPage';
 import { PlanDetailPage } from './pages/PlanDetailPage';
+import { ActivitiesPage } from './pages/ActivitiesPage';
 
 export default function App() {
   return (
@@ -25,6 +26,7 @@ export default function App() {
           <Route path="/notas/:noteId" element={<NoteDetailPage />} />
           <Route path="/planos" element={<PlansPage />} />
           <Route path="/planos/:planId" element={<PlanDetailPage />} />
+          <Route path="/atividades" element={<ActivitiesPage />} />
         </Route>
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
