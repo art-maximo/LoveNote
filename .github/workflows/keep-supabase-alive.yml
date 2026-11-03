@@ -2,14 +2,16 @@ name: Manter o Supabase ativo
 
 on:
   schedule:
-    # A cada 3 dias (o limite do Supabase é 7)
-    - cron: '17 9 */3 * *'
+    # A cada 6 horas (4 vezes por dia). O Supabase pausa projetos gratuitos
+    # com pouca atividade ao longo de 7 dias.
+    - cron: '17 */6 * * *'
   # Permite rodar manualmente pela aba Actions
   workflow_dispatch:
 
 jobs:
   ping:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Chamar a função keepalive
         env:
@@ -17,6 +19,7 @@ jobs:
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
         run: |
           curl --fail --silent --show-error \
+            --retry 3 --retry-delay 10 \
             -X POST "$SUPABASE_URL/rest/v1/rpc/keepalive" \
             -H "apikey: $SUPABASE_ANON_KEY" \
             -H "Content-Type: application/json" \
