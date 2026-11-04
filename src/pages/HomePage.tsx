@@ -1,3 +1,4 @@
+import { InstallBanner } from '../components/InstallBanner';
 import {
   PendingTasksCard,
   RecentActivityCard,
@@ -66,6 +67,8 @@ export function HomePage() {
           {describeActivity(lastActivity)} · {formatRelative(lastActivity.created_at)}
         </p>
       )}
+
+      <InstallBanner />
 
       <div className="mt-8 grid gap-4 md:grid-cols-2">
         <PendingTasksCard />

@@ -9,11 +9,17 @@ import { AuthProvider } from './contexts/AuthContext';
 import { AppToaster } from './components/ui/AppToaster';
 import { SessionCacheGuard } from './components/SessionCacheGuard';
 import { queryClient } from './lib/queryClient';
+import { registerServiceWorker } from './lib/pwa';
+import { initInstall } from './lib/pwaInstall';
 
 const rootElement = document.getElementById('root');
 if (!rootElement) {
   throw new Error('Elemento #root não encontrado no index.html');
 }
+
+// PWA: aviso de instalação e service worker (este só existe na versão publicada)
+initInstall();
+registerServiceWorker();
 
 createRoot(rootElement).render(
   <StrictMode>
