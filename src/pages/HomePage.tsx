@@ -1,82 +1,65 @@
 import { InstallBanner } from '../components/InstallBanner';
-import {
-  PendingTasksCard,
-  RecentActivityCard,
-  RecentDoneCard,
-  RecentListsCard,
-  RecentNotesCard,
-  UpcomingPlansCard,
-} from '../components/dashboard/DashboardCards';
-import { useActivities } from '../hooks/useActivities';
+import { ActivitySection } from '../components/dashboard/ActivitySection';
+import { FeaturedPlanCard } from '../components/dashboard/FeaturedPlanCard';
+import { ListsSection } from '../components/dashboard/ListsSection';
+import { NotesSection } from '../components/dashboard/NotesSection';
+import { StatTiles } from '../components/dashboard/StatTiles';
+import { TasksSection } from '../components/dashboard/TasksSection';
 import { useAuth } from '../hooks/useAuth';
-import { usePlans } from '../hooks/usePlans';
-import { useTasks } from '../hooks/useTasks';
-import { actorLabel, describeActivity } from '../lib/activities';
-import { isOverdue, todayISO } from '../utils/dates';
+import { useConnection } from '../hooks/useConnection';
 import { getGreeting } from '../utils/greeting';
-import { plural } from '../utils/plural';
-import { formatRelative } from '../utils/relativeTime';
-
-// "Vocês têm 7 tarefas pendentes e 2 planejamentos próximos. 2 estão atrasadas."
-function buildSummary(pending: number, overdue: number, upcoming: number): string {
-  const parts: string[] = [];
-  if (pending > 0) parts.push(plural(pending, 'tarefa pendente', 'tarefas pendentes'));
-  if (upcoming > 0) {
-    parts.push(plural(upcoming, 'planejamento próximo', 'planejamentos próximos'));
-  }
-  if (parts.length === 0) return 'Tudo em dia por aqui.';
-
-  let text = `Vocês têm ${parts.join(' e ')}.`;
-  if (overdue > 0) text += ` ${plural(overdue, 'está atrasada', 'estão atrasadas')}.`;
-  return text;
-}
 
 export function HomePage() {
   const { profile, partner } = useAuth();
-  const tasksQuery = useTasks();
-  const plansQuery = usePlans();
-  const activitiesQuery = useActivities();
+  const { partnerOnline } = useConnection();
 
-  const tasks = tasksQuery.data;
-  const plans = plansQuery.data;
-
-  let summary = 'Carregando...';
-  if (tasks && plans) {
-    const today = todayISO();
-    const pending = tasks.filter((task) => !task.is_done);
-    const overdue = pending.filter((task) => isOverdue(task.due_date, task.is_done)).length;
-    const upcoming = plans.filter(
-      (plan) => plan.starts_on !== null && plan.starts_on >= today,
-    ).length;
-    summary = buildSummary(pending.length, overdue, upcoming);
-  }
-
-  const lastActivity = activitiesQuery.data?.[0];
+  // Ex.: "quinta-feira, 13 de junho" (aparece em maiúsculas pelo estilo)
+  const today = new Date().toLocaleDateString('pt-BR', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  });
 
   return (
-    <div>
-      <h1 className="text-3xl font-semibold tracking-tight">
-        {getGreeting()}, {profile?.display_name} ❤️
-      </h1>
-      <p className="mt-3 text-stone-600 dark:text-stone-400">{summary}</p>
+    <div className="space-y-10">
+      <header className="flex items-start justify-between gap-4">
+        <div className="min-w-0">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-rose-600 dark:text-rose-400">
+            {today}
+          </p>
+          <h1 className="mt-2 text-4xl md:text-5xl">
+            {getGreeting()}, {profile?.display_name}
+          </h1>
+          <p className="mt-3 text-stone-500 dark:text-stone-400">
+            Aqui está o que vocês planejaram para os próximos dias.
+          </p>
+        </div>
 
-      {lastActivity && (
-        <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
-          <span className="font-medium text-stone-600 dark:text-stone-300">Última atividade:</span>{' '}
-          {actorLabel(lastActivity.actor_id, profile, partner)}{' '}
-          {describeActivity(lastActivity)} · {formatRelative(lastActivity.created_at)}
-        </p>
-      )}
+        {partner && (
+          <span className="hidden shrink-0 items-center gap-2 rounded-full border border-stone-200 px-4 py-2 text-sm text-stone-600 sm:inline-flex dark:border-stone-700 dark:text-stone-300">
+            <span
+              className={`h-2 w-2 rounded-full ${partnerOnline ? 'bg-emerald-500' : 'bg-stone-400'}`}
+              aria-hidden="true"
+            />
+            {partner.display_name} {partnerOnline ? 'está online' : 'está offline'}
+          </span>
+        )}
+      </header>
 
       <InstallBanner />
 
-      <div className="mt-8 grid gap-4 md:grid-cols-2">
-        <PendingTasksCard />
-        <UpcomingPlansCard />
-        <RecentDoneCard />
-        <RecentListsCard />
-        <RecentNotesCard />
-        <RecentActivityCard />
+      <FeaturedPlanCard />
+
+      <StatTiles />
+
+      <div className="grid gap-x-12 gap-y-10 lg:grid-cols-[3fr_2fr]">
+        <TasksSection />
+        <ListsSection />
+      </div>
+
+      <div className="grid gap-x-12 gap-y-10 lg:grid-cols-[3fr_2fr]">
+        <NotesSection />
+        <ActivitySection />
       </div>
     </div>
   );

@@ -21,8 +21,8 @@ export default defineConfig({
         start_url: '/',
         scope: '/',
         display: 'standalone',
-        background_color: '#fafaf9',
-        theme_color: '#f43f5e',
+        background_color: '#130a0d',
+        theme_color: '#c93a62',
         categories: ['productivity', 'lifestyle'],
         icons: [
           { src: 'pwa-64x64.png', sizes: '64x64', type: 'image/png' },
@@ -42,9 +42,11 @@ export default defineConfig({
         ],
       },
       workbox: {
-        // Só os arquivos do app. Não há cache de dados: nenhuma chamada ao
-        // Supabase passa pelo service worker.
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,webmanifest}'],
+        // Só os arquivos do app (inclui as fontes). Não há cache de dados:
+        // nenhuma chamada ao Supabase passa pelo service worker.
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,webmanifest,woff2}'],
+        // Alfabetos que o app não usa não precisam ser guardados antecipadamente.
+        globIgnores: ['**/*vietnamese*.woff2', '**/*cyrillic*.woff2', '**/*latin-ext*.woff2'],
         // Abrir qualquer rota sem internet carrega a casca do app.
         navigateFallback: '/index.html',
         cleanupOutdatedCaches: true,

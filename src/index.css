@@ -3,6 +3,52 @@
 /* Modo escuro controlado pela classe "dark" no <html> */
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* ---------------------------------------------------------------------
+   Identidade visual do LoveNote (baseada no protótipo do Figma).
+   Todo o app usa estas variáveis: para mudar a cor da marca ou as
+   fontes, altere aqui.
+   --------------------------------------------------------------------- */
+@theme {
+  --font-sans: 'DM Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Playfair Display Variable', ui-serif, Georgia, serif;
+
+  /* Neutros com um toque de ameixa (substituem o cinza "stone" padrão) */
+  --color-stone-50: #fbf7f7;
+  --color-stone-100: #f4eded;
+  --color-stone-200: #e7dcdf;
+  --color-stone-300: #d3c4c9;
+  --color-stone-400: #a99aa0;
+  --color-stone-500: #7d6b72;
+  --color-stone-600: #5f4f55;
+  --color-stone-700: #3d2a32;
+  --color-stone-800: #2a1c22;
+  --color-stone-900: #1b1115;
+  --color-stone-950: #130a0d;
+
+  /* Cor da marca: rosa (substitui o "rose" padrão) */
+  --color-rose-50: #fff1f4;
+  --color-rose-100: #ffe0e7;
+  --color-rose-200: #ffc2d1;
+  --color-rose-300: #ff94ad;
+  --color-rose-400: #f2688b;
+  --color-rose-500: #c93a62;
+  --color-rose-600: #ae2d52;
+  --color-rose-700: #8f2543;
+  --color-rose-800: #741f38;
+  --color-rose-900: #5e1c30;
+  --color-rose-950: #3a0f1d;
+
+  /* Cantos e sombras */
+  --radius-xl: 0.875rem;
+  --radius-2xl: 1.25rem;
+
+  --shadow-sm: 0 1px 2px rgb(60 20 35 / 0.07), 0 1px 3px rgb(60 20 35 / 0.05);
+  --shadow-md: 0 4px 10px -2px rgb(60 20 35 / 0.1), 0 2px 4px -2px rgb(60 20 35 / 0.06);
+  --shadow-xl: 0 20px 40px -12px rgb(30 8 16 / 0.4);
+  /* O brilho rosado dos botões e do logo */
+  --shadow-glow: 0 10px 28px -10px rgb(201 58 98 / 0.65);
+}
+
 @layer base {
   html {
     color-scheme: light;
@@ -10,10 +56,103 @@
   html.dark {
     color-scheme: dark;
   }
+
   body {
     @apply bg-stone-50 text-stone-900 antialiased;
+    background-image: radial-gradient(
+      60rem 26rem at 90% -10rem,
+      rgb(201 58 98 / 0.07),
+      transparent
+    );
+    background-repeat: no-repeat;
   }
   html.dark body {
     @apply bg-stone-950 text-stone-100;
+    background-image:
+      radial-gradient(60rem 28rem at 88% -9rem, rgb(201 58 98 / 0.18), transparent),
+      radial-gradient(40rem 24rem at -5% 105%, rgb(201 58 98 / 0.07), transparent);
+  }
+
+  /* Títulos de página em serifa, como no protótipo */
+  h1 {
+    font-family: var(--font-serif);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  ::selection {
+    background: rgb(201 58 98 / 0.28);
+  }
+
+  /* Foco de teclado sempre visível em links, botões e controles */
+  :where(a, button, [role='checkbox'], [role='switch']):focus-visible {
+    outline: 2px solid rgb(242 104 139 / 0.7);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .animate-page-in {
+    animation: page-in 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .animate-sheet-in {
+    animation: sheet-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .animate-fade-in {
+    animation: fade-in 200ms ease-out both;
+  }
+
+  /* Os quadradinhos de marcar "afundam" um pouco ao toque */
+  [role='checkbox'] > span {
+    transition:
+      transform 150ms ease,
+      background-color 150ms ease,
+      border-color 150ms ease;
+  }
+  [role='checkbox']:not(:disabled):active > span {
+    transform: scale(0.8);
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Quem prefere menos movimento no sistema não vê animações */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

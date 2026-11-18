@@ -8,7 +8,7 @@ import { useAuth } from '../hooks/useAuth';
 import { isValidUsername, normalizeUsername } from '../utils/auth';
 
 const inputClass =
-  'w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 outline-none transition focus:border-rose-400 focus:ring-4 focus:ring-rose-100 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100 dark:placeholder:text-stone-500 dark:focus:border-rose-400 dark:focus:ring-rose-400/20';
+  'w-full rounded-xl border border-stone-300 bg-white px-3.5 py-3 text-sm text-stone-900 placeholder:text-stone-400 outline-none transition focus:border-rose-400 focus:ring-4 focus:ring-rose-100 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100 dark:placeholder:text-stone-500 dark:focus:border-rose-400 dark:focus:ring-rose-400/20';
 
 export function LoginPage() {
   const { status, signIn } = useAuth();
@@ -49,18 +49,18 @@ export function LoginPage() {
   return (
     <AuthLayout>
       <div className="mb-8 text-center">
-        <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-100 text-rose-500 dark:bg-rose-500/15">
-          <Heart className="h-7 w-7" fill="currentColor" />
+        <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-rose-500 text-white shadow-md">
+          <Heart className="h-8 w-8" fill="currentColor" />
         </div>
-        <h1 className="text-2xl font-semibold tracking-tight">LoveNote</h1>
-        <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
+        <h1 className="text-4xl font-semibold">LoveNote</h1>
+        <p className="mt-2 text-sm text-stone-500 dark:text-stone-400">
           O espaço só de vocês dois.
         </p>
       </div>
 
       <form
         onSubmit={handleSubmit}
-        className="space-y-4 rounded-2xl border border-stone-200 bg-white p-6 shadow-sm dark:border-stone-800 dark:bg-stone-900/60"
+        className="space-y-4 rounded-3xl border border-stone-200 bg-white/80 p-6 shadow-md backdrop-blur dark:border-stone-800 dark:bg-stone-900/70"
         noValidate
       >
         <div>
@@ -119,7 +119,7 @@ export function LoginPage() {
         <button
           type="submit"
           disabled={submitting}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-rose-500 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-rose-600 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-rose-200 disabled:cursor-not-allowed disabled:opacity-60 dark:focus-visible:ring-rose-400/30"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-rose-500 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-rose-600 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
         >
           {submitting && <Spinner className="h-4 w-4" />}
           {submitting ? 'Entrando...' : 'Entrar'}

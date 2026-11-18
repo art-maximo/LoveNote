@@ -1,4 +1,4 @@
-import { CalendarDays, FileText, ListChecks, ListTodo } from 'lucide-react';
+import { Calendar, CircleCheckBig, FileText, List } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { Profile } from '../types';
 import type { Activity } from '../types/activity';
@@ -14,16 +14,29 @@ export function actorLabel(
   return 'Alguém';
 }
 
+// Nome real e "cor" de quem fez a ação (para o avatar).
+export function actorPerson(
+  actorId: string | null,
+  me: Profile | null,
+  partner: Profile | null,
+): { name: string; tone: 'me' | 'partner' } {
+  if (actorId && me && actorId === me.id) return { name: me.display_name, tone: 'me' };
+  if (actorId && partner && actorId === partner.id) {
+    return { name: partner.display_name, tone: 'partner' };
+  }
+  return { name: 'Alguém', tone: 'partner' };
+}
+
 export function activityIcon(entityType: string): LucideIcon {
   switch (entityType) {
     case 'task':
-      return ListTodo;
+      return CircleCheckBig;
     case 'note':
       return FileText;
     case 'plan':
-      return CalendarDays;
+      return Calendar;
     default:
-      return ListChecks;
+      return List;
   }
 }
 

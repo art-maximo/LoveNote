@@ -8,7 +8,7 @@
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
-    <meta name="theme-color" content="#f43f5e" />
+    <meta name="theme-color" content="#c93a62" />
     <meta name="description" content="O espaço de vocês dois: listas, tarefas, anotações e planos em tempo real." />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -16,13 +16,12 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <title>LoveNote</title>
     <script>
-      // Aplica o tema salvo antes do React carregar (evita "piscar" branco).
+      // Aplica o tema salvo antes do React carregar (evita "piscar" claro).
+      // Sem escolha salva, o app abre no tema escuro, como no protótipo.
       (function () {
         try {
           var saved = localStorage.getItem('lovenote-theme');
-          var dark = saved
-            ? saved === 'dark'
-            : window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var dark = saved ? saved === 'dark' : true;
           if (dark) document.documentElement.classList.add('dark');
         } catch (e) {}
       })();
