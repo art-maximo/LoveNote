@@ -13,11 +13,14 @@ import { SessionCacheGuard } from './components/SessionCacheGuard';
 import { queryClient } from './lib/queryClient';
 import { registerServiceWorker } from './lib/pwa';
 import { initInstall } from './lib/pwaInstall';
+import { initPrefs } from './lib/prefs';
 
 const rootElement = document.getElementById('root');
 if (!rootElement) {
   throw new Error('Elemento #root não encontrado no index.html');
 }
+
+initPrefs();
 
 // PWA: aviso de instalação e service worker (este só existe na versão publicada)
 initInstall();

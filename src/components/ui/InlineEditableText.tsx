@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 interface InlineEditableTextProps {
   value: string;
@@ -26,11 +26,30 @@ export function InlineEditableText({
   const finishedRef = useRef(false);
   // Valor que o campo tinha quando a edição começou.
   const startValueRef = useRef(value);
+  // Espelhos para a rede de proteção ao desmontar (sempre com o valor mais recente).
+  const draftRef = useRef(value);
+  const onSaveRef = useRef(onSave);
+  useEffect(() => {
+    onSaveRef.current = onSave;
+  });
+
+  // Rede de proteção: se o campo sumir no meio da digitação (ex.: o item foi
+  // removido pela outra pessoa ou a tela mudou), o texto digitado não se perde.
+  useEffect(() => {
+    return () => {
+      if (finishedRef.current || !editingRef.current) return;
+      const next = draftRef.current.trim();
+      if (next !== '' && next !== startValueRef.current) onSaveRef.current(next);
+    };
+  }, []);
+  const editingRef = useRef(false);
 
   function start() {
     finishedRef.current = false;
     startValueRef.current = value;
     setDraft(value);
+    draftRef.current = value;
+    editingRef.current = true;
     setEditing(true);
     onStart?.();
   }
@@ -38,6 +57,7 @@ export function InlineEditableText({
   function commit() {
     if (finishedRef.current) return;
     finishedRef.current = true;
+    editingRef.current = false;
     setEditing(false);
     const next = draft.trim();
     // Só salva se a pessoa realmente mudou algo em relação ao início da edição.
@@ -46,6 +66,7 @@ export function InlineEditableText({
 
   function cancel() {
     finishedRef.current = true;
+    editingRef.current = false;
     setEditing(false);
   }
 
@@ -68,7 +89,10 @@ export function InlineEditableText({
       value={draft}
       maxLength={maxLength}
       aria-label={ariaLabel}
-      onChange={(event) => setDraft(event.target.value)}
+      onChange={(event) => {
+        draftRef.current = event.target.value;
+        setDraft(event.target.value);
+      }}
       onFocus={(event) => event.currentTarget.select()}
       onBlur={commit}
       onKeyDown={(event) => {

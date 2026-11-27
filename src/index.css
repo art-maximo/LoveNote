@@ -50,6 +50,25 @@
 }
 
 @layer base {
+  /* Barras de rolagem finas e discretas em todo o app */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(120 113 108 / 0.35) transparent;
+  }
+  *::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  *::-webkit-scrollbar-thumb {
+    background: rgb(120 113 108 / 0.35);
+    border-radius: 9999px;
+  }
+  *::-webkit-scrollbar-thumb:hover {
+    background: rgb(120 113 108 / 0.6);
+  }
+  *::-webkit-scrollbar-button {
+    display: none;
+  }
   html {
     color-scheme: light;
   }

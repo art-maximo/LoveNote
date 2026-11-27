@@ -8,7 +8,7 @@ import { getDayAndMonth } from '../../utils/dateLabels';
 import { formatDueDate, todayISO } from '../../utils/dates';
 
 const eyebrowClass =
-  'text-[11px] font-semibold uppercase tracking-[0.18em] text-rose-600 dark:text-rose-400';
+  'text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-rose-600 dark:text-rose-400';
 
 // O grande destaque "Próximo momento": o planejamento com data mais próxima.
 export function FeaturedPlanCard() {

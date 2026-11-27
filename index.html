@@ -23,6 +23,8 @@
           var saved = localStorage.getItem('lovenote-theme');
           var dark = saved ? saved === 'dark' : true;
           if (dark) document.documentElement.classList.add('dark');
+          var fs = { small: 14, normal: 16, large: 18, xlarge: 20 }[localStorage.getItem('lovenote-font-size')];
+          if (fs) document.documentElement.style.fontSize = fs + 'px';
         } catch (e) {}
       })();
     </script>

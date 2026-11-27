@@ -222,7 +222,7 @@ export function TasksPage() {
                   }}
                   onOpen={() => setEditingId(task.id)}
                   actions={
-                    <div className="flex shrink-0 items-center gap-1 md:opacity-0 md:transition md:focus-within:opacity-100 md:group-hover:opacity-100">
+                    <div className="flex w-20 shrink-0 items-center justify-end gap-1 md:opacity-0 md:transition md:focus-within:opacity-100 md:group-hover:opacity-100">
                       {!canEdit && (
                         <Lock
                           className="mr-1 h-4 w-4 text-stone-400"

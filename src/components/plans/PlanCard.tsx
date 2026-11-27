@@ -40,7 +40,7 @@ export function PlanCard({ plan, editorName, past = false }: PlanCardProps) {
         {date ? (
           <span className="flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-xl bg-rose-500/10 text-rose-600 dark:bg-rose-500/15 dark:text-rose-400">
             <span className="font-serif text-2xl font-bold leading-none">{date.day}</span>
-            <span className="mt-1 text-[10px] font-semibold tracking-widest">{date.month}</span>
+            <span className="mt-1 text-[0.625rem] font-semibold tracking-widest">{date.month}</span>
           </span>
         ) : (
           <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-stone-100 text-stone-400 dark:bg-white/5">

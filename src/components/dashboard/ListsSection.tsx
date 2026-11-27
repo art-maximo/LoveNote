@@ -77,7 +77,7 @@ export function ListsSection() {
                       <List className="h-5 w-5" />
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[15px] font-semibold">{list.title}</span>
+                      <span className="block truncate text-[0.9375rem] font-semibold">{list.title}</span>
                       <span className="mt-0.5 block text-xs text-stone-500 dark:text-stone-400">
                         {total === 0 ? 'Sem itens' : `${done} de ${total} itens`}
                       </span>

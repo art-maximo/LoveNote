@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Navigate, Outlet } from 'react-router-dom';
 import { toast } from 'sonner';
 import { useAuth } from '../hooks/useAuth';
@@ -8,6 +8,13 @@ import { FullScreenLoader, Spinner } from './ui/Spinner';
 function AccountProblem() {
   const { status, errorMessage, reloadAccount, signOut } = useAuth();
   const [leaving, setLeaving] = useState(false);
+
+  // Se a internet voltar enquanto esta tela está aberta, tenta carregar sozinho.
+  useEffect(() => {
+    if (status !== 'error') return;
+    window.addEventListener('online', reloadAccount);
+    return () => window.removeEventListener('online', reloadAccount);
+  }, [status, reloadAccount]);
 
   async function handleSignOut() {
     setLeaving(true);
@@ -27,7 +34,9 @@ function AccountProblem() {
   return (
     <div className="flex min-h-dvh items-center justify-center px-4">
       <div className="w-full max-w-sm rounded-2xl border border-stone-200 bg-white p-6 text-center shadow-sm dark:border-stone-800 dark:bg-stone-900">
-        <h1 className="text-lg font-semibold">Algo não saiu como esperado</h1>
+        <h1 className="font-serif text-xl font-semibold">
+          {status === 'error' ? 'Não conseguimos carregar' : 'Algo não saiu como esperado'}
+        </h1>
         <p className="mt-2 text-sm text-stone-600 dark:text-stone-400">{message}</p>
         <div className="mt-5 flex flex-col gap-2">
           <button

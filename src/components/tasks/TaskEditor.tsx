@@ -64,7 +64,7 @@ function EditorBody({ task, members, currentUserId, onClose, onChange, onDelete 
     <div className="p-7 sm:p-8">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-rose-600 dark:text-rose-400">
+          <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-rose-600 dark:text-rose-400">
             Editar
           </p>
           <h2 className="mt-1.5 font-serif text-3xl font-bold tracking-tight">Tarefa</h2>
@@ -98,7 +98,7 @@ function EditorBody({ task, members, currentUserId, onClose, onChange, onDelete 
             value={task.title}
             maxLength={200}
             disabled={!canEdit}
-            className="text-[15px] font-semibold"
+            className="text-[0.9375rem] font-semibold"
             onFocusStart={markBase}
             onCommit={(title) => onChange(baseRef.current, { title })}
           />

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
-import { Ellipsis, Heart } from 'lucide-react';
+import { ChevronsLeft, ChevronsRight, Ellipsis, Heart } from 'lucide-react';
 import { ConnectionIndicator } from '../components/ConnectionIndicator';
 import { OfflineBanner } from '../components/OfflineBanner';
 import { CoupleCard } from '../components/layout/CoupleCard';
@@ -8,6 +8,7 @@ import { NotificationsMenu } from '../components/layout/NotificationsMenu';
 import { UserMenu } from '../components/layout/UserMenu';
 import { RealtimeProvider } from '../contexts/RealtimeContext';
 import { useTasks } from '../hooks/useTasks';
+import { setSidebarCollapsed, useSidebarCollapsed } from '../lib/prefs';
 import { NAV_ITEMS } from './navItems';
 import { isWidePath } from './pageWidth';
 
@@ -54,25 +55,36 @@ function Shell() {
   const moreItems = NAV_ITEMS.filter((item) => !item.mobileTab);
   const moreActive = moreItems.some((item) => location.pathname.startsWith(item.to));
   const wide = isWidePath(location.pathname);
+  const collapsed = useSidebarCollapsed();
 
   return (
-    <div className="min-h-dvh md:pl-[264px]">
+    <div className={`min-h-dvh transition-[padding] duration-300 ${collapsed ? 'md:pl-[4.75rem]' : 'md:pl-[16.5rem]'}`}>
       {/* Menu lateral (computador / tablet) */}
-      <aside className="fixed inset-y-0 left-0 z-20 hidden w-[264px] flex-col border-r border-stone-200 bg-white/60 backdrop-blur md:flex dark:border-stone-800/80 dark:bg-black/30">
-        <div className="px-6 pb-6 pt-7">
-          <Brand />
+      <aside className={`fixed inset-y-0 left-0 z-20 hidden flex-col border-r transition-[width] duration-300 ${collapsed ? 'w-[4.75rem]' : 'w-[16.5rem]'} border-r border-stone-200 bg-white/60 backdrop-blur md:flex dark:border-stone-800/80 dark:bg-black/30`}>
+        <div className={`shrink-0 pb-6 pt-7 ${collapsed ? 'flex justify-center' : 'px-6'}`}>
+          {collapsed ? <BrandMark /> : <Brand />}
         </div>
 
-        <CoupleCard />
+        {!collapsed && <CoupleCard />}
 
-        <nav className="mt-6 flex flex-col gap-1 px-4" aria-label="Navegação principal">
+        {/* A lista de páginas rola sozinha se a janela for baixa */}
+        <nav
+          className={`mt-6 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto overflow-x-hidden pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
+            collapsed ? 'px-3' : 'px-4'
+          }`}
+          aria-label="Navegação principal"
+        >
           {NAV_ITEMS.map(({ to, label, icon: Icon, end }) => (
             <NavLink
               key={to}
               to={to}
               end={end}
+              title={collapsed ? label : undefined}
+              aria-label={collapsed ? label : undefined}
               className={({ isActive }) =>
-                `flex items-center gap-3.5 rounded-xl px-4 py-3 text-[15px] font-medium transition ${
+                `relative flex items-center rounded-xl py-3 text-[0.9375rem] font-medium transition ${
+                  collapsed ? 'justify-center px-0' : 'gap-3.5 px-4'
+                } ${
                   isActive
                     ? 'bg-rose-100 text-rose-800 dark:bg-linear-to-r dark:from-rose-500/25 dark:to-rose-500/10 dark:text-white dark:ring-1 dark:ring-rose-500/20'
                     : 'text-stone-600 hover:bg-stone-200/50 hover:text-stone-900 dark:text-stone-400 dark:hover:bg-white/5 dark:hover:text-stone-100'
@@ -84,8 +96,14 @@ function Shell() {
                   <Icon
                     className={`h-5 w-5 ${isActive ? 'text-rose-500 dark:text-rose-400' : ''}`}
                   />
-                  <span className="flex-1">{label}</span>
-                  {to === '/tarefas' && pendingCount > 0 && (
+                  {!collapsed && <span className="flex-1">{label}</span>}
+                  {to === '/tarefas' && pendingCount > 0 && collapsed && (
+                    <span
+                      className="absolute right-2 top-2 h-2 w-2 rounded-full bg-rose-400"
+                      aria-label={`${pendingCount} pendentes`}
+                    />
+                  )}
+                  {to === '/tarefas' && pendingCount > 0 && !collapsed && (
                     <span className="min-w-6 rounded-md bg-rose-500/15 px-1.5 py-0.5 text-center text-xs font-semibold text-rose-700 dark:text-rose-200">
                       {pendingCount}
                     </span>
@@ -96,12 +114,30 @@ function Shell() {
           ))}
         </nav>
 
-        <div className="mt-auto">
-          <div className="border-t border-stone-200 px-4 py-2 dark:border-stone-800/80">
-            <NotificationsMenu variant="sidebar" />
+        <div className="shrink-0">
+          <div className="border-t border-stone-200 px-3 py-2 dark:border-stone-800/80">
+            <button
+              type="button"
+              onClick={() => setSidebarCollapsed(!collapsed)}
+              aria-label={collapsed ? 'Expandir menu lateral' : 'Recolher menu lateral'}
+              title={collapsed ? 'Expandir menu' : 'Recolher menu'}
+              className={`flex w-full items-center rounded-xl py-3 text-[0.9375rem] font-medium text-stone-600 transition hover:bg-stone-200/50 hover:text-stone-900 dark:text-stone-400 dark:hover:bg-white/5 dark:hover:text-stone-100 ${
+                collapsed ? 'justify-center' : 'gap-3.5 px-4'
+              }`}
+            >
+              {collapsed ? (
+                <ChevronsRight className="h-5 w-5" />
+              ) : (
+                <>
+                  <ChevronsLeft className="h-5 w-5" />
+                  Recolher menu
+                </>
+              )}
+            </button>
+            <NotificationsMenu variant="sidebar" collapsed={collapsed} />
           </div>
-          <div className="border-t border-stone-200 px-4 py-3 dark:border-stone-800/80">
-            <UserMenu variant="sidebar" />
+          <div className="border-t border-stone-200 px-3 py-3 dark:border-stone-800/80">
+            <UserMenu variant="sidebar" collapsed={collapsed} />
           </div>
         </div>
       </aside>
@@ -180,7 +216,7 @@ function Shell() {
             to={to}
             end={end}
             className={({ isActive }) =>
-              `flex flex-1 flex-col items-center gap-1 pb-2 pt-2 text-[11px] font-medium transition ${
+              `flex flex-1 flex-col items-center gap-1 pb-2 pt-2 text-[0.6875rem] font-medium transition ${
                 isActive
                   ? 'text-rose-700 dark:text-rose-300'
                   : 'text-stone-500 dark:text-stone-400'
@@ -206,7 +242,7 @@ function Shell() {
           type="button"
           aria-expanded={moreOpen}
           onClick={() => setOpenAt(moreOpen ? null : location.pathname)}
-          className={`flex flex-1 flex-col items-center gap-1 pb-2 pt-2 text-[11px] font-medium transition ${
+          className={`flex flex-1 flex-col items-center gap-1 pb-2 pt-2 text-[0.6875rem] font-medium transition ${
             moreActive || moreOpen
               ? 'text-rose-700 dark:text-rose-300'
               : 'text-stone-500 dark:text-stone-400'

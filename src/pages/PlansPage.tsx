@@ -159,7 +159,7 @@ export function PlansPage() {
             group.plans.length === 0 ? (
               <h2
                 key={group.key}
-                className="pt-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-stone-400 dark:text-stone-500"
+                className="pt-2 text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-stone-400 dark:text-stone-500"
               >
                 {group.title}
               </h2>

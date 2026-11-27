@@ -24,7 +24,7 @@ export function HomePage() {
     <div className="stagger space-y-10">
       <header className="flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-rose-600 dark:text-rose-400">
+          <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-rose-600 dark:text-rose-400">
             {today}
           </p>
           <h1 className="mt-2 text-4xl md:text-5xl">

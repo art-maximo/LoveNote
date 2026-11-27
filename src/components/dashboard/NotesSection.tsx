@@ -55,7 +55,7 @@ export function NotesSection() {
                   to={`/notas/${note.id}`}
                   className={`flex min-h-40 flex-col rounded-2xl border border-l-4 border-stone-200 ${accent.border} bg-white p-5 transition hover:shadow-md dark:border-stone-800 dark:bg-stone-900/60`}
                 >
-                  <span className="block truncate text-[15px] font-semibold">
+                  <span className="block truncate text-[0.9375rem] font-semibold">
                     {note.title.trim() === '' ? 'Sem título' : note.title}
                   </span>
                   <span className="mt-2 line-clamp-3 text-sm text-stone-500 dark:text-stone-400">

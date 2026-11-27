@@ -11,10 +11,12 @@ import { formatRelative } from '../../utils/relativeTime';
 interface NotificationsMenuProps {
   // "sidebar" = linha do menu lateral (computador); "header" = só o sino (celular)
   variant: 'sidebar' | 'header';
+  // Menu lateral recolhido: só o ícone
+  collapsed?: boolean;
 }
 
 // Novidades da outra pessoa. O pontinho rosa avisa quando há algo que você ainda não viu.
-export function NotificationsMenu({ variant }: NotificationsMenuProps) {
+export function NotificationsMenu({ variant, collapsed = false }: NotificationsMenuProps) {
   const { partner } = useAuth();
   const { items, hasUnread, seenAt, markSeen } = useNotifications();
   const [open, setOpen] = useState(false);
@@ -34,7 +36,9 @@ export function NotificationsMenu({ variant }: NotificationsMenuProps) {
 
   const panelPosition =
     variant === 'sidebar'
-      ? 'absolute bottom-full left-3 mb-2 w-80'
+      ? collapsed
+        ? 'absolute bottom-0 left-full ml-3 w-80'
+        : 'absolute bottom-full left-3 mb-2 w-80'
       : 'absolute right-0 top-full mt-2 w-[min(20rem,calc(100vw-2rem))]';
 
   const partnerName = partner?.display_name ?? 'Alguém';
@@ -47,12 +51,21 @@ export function NotificationsMenu({ variant }: NotificationsMenuProps) {
           onClick={toggle}
           aria-haspopup="dialog"
           aria-expanded={open}
-          className="flex w-full items-center gap-3.5 rounded-xl px-4 py-3 text-[15px] font-medium text-stone-600 transition hover:bg-stone-200/50 hover:text-stone-900 dark:text-stone-400 dark:hover:bg-white/5 dark:hover:text-stone-100"
+          aria-label={collapsed ? 'Notificações' : undefined}
+          title={collapsed ? 'Notificações' : undefined}
+          className={`relative flex w-full items-center rounded-xl py-3 text-[0.9375rem] font-medium text-stone-600 transition hover:bg-stone-200/50 hover:text-stone-900 dark:text-stone-400 dark:hover:bg-white/5 dark:hover:text-stone-100 ${
+            collapsed ? 'justify-center' : 'gap-3.5 px-4'
+          }`}
         >
           <Bell className="h-5 w-5" />
-          <span className="flex-1 text-left">Notificações</span>
+          {!collapsed && <span className="flex-1 text-left">Notificações</span>}
           {hasUnread && (
-            <span className="h-2 w-2 rounded-full bg-rose-400" aria-label="Há novidades" />
+            <span
+              className={`h-2 w-2 rounded-full bg-rose-400 ${
+                collapsed ? 'absolute right-3 top-2.5' : ''
+              }`}
+              aria-label="Há novidades"
+            />
           )}
         </button>
       ) : (

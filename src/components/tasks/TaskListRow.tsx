@@ -55,7 +55,7 @@ export function TaskListRow({
       : formatTaskDue(task.due_date);
   }
 
-  const titleClass = `block max-w-full truncate text-left text-[15px] font-semibold transition-colors duration-300 ${
+  const titleClass = `block max-w-full truncate text-left text-[0.9375rem] font-semibold transition-colors duration-300 ${
     task.is_done ? 'text-stone-400 line-through dark:text-stone-500' : ''
   }`;
 
@@ -96,7 +96,12 @@ export function TaskListRow({
       </div>
 
       <PriorityBadge priority={task.priority} />
-      {assigneeName && <Avatar name={assigneeName} tone={assigneeTone} size="sm" />}
+      {assigneeName ? (
+        <Avatar name={assigneeName} tone={assigneeTone} size="sm" />
+      ) : (
+        // Reserva o lugar do avatar para a prioridade ficar alinhada entre as linhas.
+        <span className="hidden w-8 shrink-0 sm:block" aria-hidden="true" />
+      )}
       {actions}
     </li>
   );

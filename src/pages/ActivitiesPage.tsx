@@ -127,7 +127,7 @@ export function ActivitiesPage() {
           <div className="space-y-10">
             {groups.map(([key, items]) => (
               <section key={key}>
-                <h2 className="mb-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-rose-600 dark:text-rose-400">
+                <h2 className="mb-2 text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-rose-600 dark:text-rose-400">
                   {formatDayHeading(key)}
                 </h2>
                 <ul className="stagger divide-y divide-stone-200 border-y border-stone-200 dark:divide-stone-800 dark:border-stone-800">

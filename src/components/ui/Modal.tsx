@@ -47,7 +47,7 @@ export function Modal({ open, onClose, eyebrow, title, children }: ModalProps) {
           <div className="flex items-start justify-between gap-4">
             <div>
               {eyebrow && (
-                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-rose-600 dark:text-rose-400">
+                <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-rose-600 dark:text-rose-400">
                   {eyebrow}
                 </p>
               )}
