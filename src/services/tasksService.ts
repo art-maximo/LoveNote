@@ -1,5 +1,5 @@
 import { supabase } from '../lib/supabaseClient';
-import type { Task } from '../types';
+import type { Task, TaskPriority } from '../types';
 
 export async function fetchTasks(workspaceId: string): Promise<Task[]> {
   const { data, error } = await supabase
@@ -12,11 +12,26 @@ export async function fetchTasks(workspaceId: string): Promise<Task[]> {
   return (data ?? []) as Task[];
 }
 
+interface CreateTaskDetails {
+  priority?: TaskPriority;
+  // AAAA-MM-DD, ou null para "sem prazo"
+  dueDate?: string | null;
+}
+
 // Prioridade média, "pendente" e "só o criador edita" são os padrões do banco.
-export async function createTask(workspaceId: string, title: string): Promise<Task> {
+export async function createTask(
+  workspaceId: string,
+  title: string,
+  details: CreateTaskDetails = {},
+): Promise<Task> {
   const { data, error } = await supabase
     .from('tasks')
-    .insert({ workspace_id: workspaceId, title })
+    .insert({
+      workspace_id: workspaceId,
+      title,
+      ...(details.priority ? { priority: details.priority } : {}),
+      ...(details.dueDate !== undefined ? { due_date: details.dueDate } : {}),
+    })
     .select()
     .single();
   if (error) throw error;

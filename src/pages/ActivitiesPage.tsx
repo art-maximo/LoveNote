@@ -3,12 +3,13 @@ import { History } from 'lucide-react';
 import { ActivityRow } from '../components/activities/ActivityRow';
 import { EmptyState } from '../components/ui/EmptyState';
 import { ErrorState } from '../components/ui/ErrorState';
+import { PageHeader } from '../components/ui/PageHeader';
 import { Segmented } from '../components/ui/Segmented';
 import { Skeleton } from '../components/ui/Skeleton';
 import { Spinner } from '../components/ui/Spinner';
 import { useActivityHistory } from '../hooks/useActivityHistory';
 import { useAuth } from '../hooks/useAuth';
-import { actorLabel } from '../lib/activities';
+import { actorLabel, actorPerson } from '../lib/activities';
 import { friendlyError } from '../lib/errors';
 import type { ActivityFilters } from '../services/activitiesService';
 import type { Activity } from '../types/activity';
@@ -27,11 +28,11 @@ const TYPE_ENTITIES: Record<TypeFilter, string[] | null> = {
 };
 
 const TYPE_OPTIONS: Array<{ value: TypeFilter; label: string }> = [
-  { value: 'all', label: 'Tudo' },
+  { value: 'all', label: 'Todos' },
   { value: 'lists', label: 'Listas' },
   { value: 'tasks', label: 'Tarefas' },
-  { value: 'notes', label: 'Notas' },
-  { value: 'plans', label: 'Planos' },
+  { value: 'notes', label: 'Anotações' },
+  { value: 'plans', label: 'Planejamentos' },
 ];
 
 export function ActivitiesPage() {
@@ -76,13 +77,13 @@ export function ActivitiesPage() {
   const filtering = person !== 'all' || type !== 'all';
 
   return (
-    <div>
-      <h1 className="text-2xl font-semibold tracking-tight">Atividades</h1>
-      <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
-        O histórico de tudo que vocês fizeram no app.
-      </p>
+    <div className="space-y-8">
+      <PageHeader
+        title="Atividades"
+        subtitle="O histórico de tudo que vocês fizeram no app."
+      />
 
-      <div className="mt-5 flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         {partner && (
           <Segmented
             ariaLabel="Filtrar por pessoa"
@@ -99,13 +100,13 @@ export function ActivitiesPage() {
         />
       </div>
 
-      <div className="mt-6">
+      <div>
         {query.isPending ? (
-          <div className="space-y-2">
-            <Skeleton className="h-10" />
-            <Skeleton className="h-10" />
-            <Skeleton className="h-10" />
-            <Skeleton className="h-10" />
+          <div className="space-y-3">
+            <Skeleton className="h-16" />
+            <Skeleton className="h-16" />
+            <Skeleton className="h-16" />
+            <Skeleton className="h-16" />
           </div>
         ) : query.isError && activities.length === 0 ? (
           <ErrorState
@@ -123,18 +124,19 @@ export function ActivitiesPage() {
             }
           />
         ) : (
-          <div className="space-y-6">
+          <div className="space-y-10">
             {groups.map(([key, items]) => (
               <section key={key}>
-                <h2 className="mb-1 px-2 text-xs font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">
+                <h2 className="mb-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-rose-600 dark:text-rose-400">
                   {formatDayHeading(key)}
                 </h2>
-                <ul className="space-y-0.5">
+                <ul className="stagger divide-y divide-stone-200 border-y border-stone-200 dark:divide-stone-800 dark:border-stone-800">
                   {items.map((activity) => (
                     <ActivityRow
                       key={activity.id}
                       activity={activity}
                       actor={actorLabel(activity.actor_id, profile, partner)}
+                      person={actorPerson(activity.actor_id, profile, partner)}
                     />
                   ))}
                 </ul>

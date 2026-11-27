@@ -1,4 +1,5 @@
 import type { Plan } from '../../types';
+import { readMeeting } from './meeting';
 import { readTrip } from './trip';
 
 export interface PlanMeta {
@@ -13,6 +14,14 @@ export function planMeta(plan: Plan): PlanMeta {
   if (plan.type === 'trip') {
     const destination = readTrip(plan.data).destination.trim();
     return { time: null, place: destination === '' ? null : destination };
+  }
+  if (plan.type === 'meeting') {
+    const meeting = readMeeting(plan.data);
+    const place = meeting.place.trim();
+    return {
+      time: meeting.time === '' ? null : meeting.time,
+      place: place === '' ? null : place,
+    };
   }
   return { time: null, place: null };
 }

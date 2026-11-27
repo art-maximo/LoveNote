@@ -1,12 +1,13 @@
-import { CalendarDays, Plane } from 'lucide-react';
+import { CalendarDays, Heart, Plane } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { Plan } from '../../types';
 import { formatDueDate } from '../../utils/dates';
+import { MEETING_FIELD_LABELS, initialMeetingData, readMeeting } from './meeting';
 import { REMOVE_KEY } from './patch';
 import { TRIP_FIELD_LABELS, initialTripData, readTrip } from './trip';
 import { parseEntryValue, readWeekly } from './weekly';
 
-export type PlanTypeId = 'trip' | 'weekly';
+export type PlanTypeId = 'trip' | 'weekly' | 'meeting';
 
 export interface PlanTypeInfo {
   id: PlanTypeId;
@@ -51,6 +52,31 @@ export const PLAN_TYPES: PlanTypeInfo[] = [
     },
   },
   {
+    id: 'meeting',
+    label: 'Encontro',
+    description: 'Data, horário e local de um programa a dois.',
+    icon: Heart,
+    defaultTitle: 'Novo encontro',
+    initialData: initialMeetingData,
+    summary: (plan) => {
+      const meeting = readMeeting(plan.data);
+      const parts: string[] = [];
+      if (meeting.date !== '') {
+        parts.push(
+          meeting.time !== ''
+            ? `${formatDueDate(meeting.date)}, ${meeting.time}`
+            : formatDueDate(meeting.date),
+        );
+      }
+      if (meeting.place.trim() !== '') parts.push(meeting.place.trim());
+      return parts.length > 0 ? parts.join(' · ') : 'Sem data nem local ainda';
+    },
+    startsOn: (plan) => {
+      const date = readMeeting(plan.data).date;
+      return date === '' ? null : date;
+    },
+  },
+  {
     id: 'weekly',
     label: 'Semanal',
     description: 'Atividades de segunda a domingo, com marcação de concluídas.',
@@ -79,6 +105,7 @@ export function planKeyLabel(type: string, key: string): string {
   if (key.startsWith('data.')) {
     const field = key.slice('data.'.length);
     if (type === 'trip') return TRIP_FIELD_LABELS[field] ?? 'este campo';
+    if (type === 'meeting') return MEETING_FIELD_LABELS[field] ?? 'este campo';
     if (type === 'weekly') return 'uma atividade da semana';
   }
   return 'este campo';

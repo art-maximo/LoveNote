@@ -26,7 +26,7 @@ export function TaskCheckbox({ checked, disabled = false, onToggle, label }: Tas
             : 'border-stone-300 dark:border-stone-600'
         }`}
       >
-        {checked && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
+        {checked && <Check className="animate-check-pop h-3.5 w-3.5" strokeWidth={3} />}
       </span>
     </button>
   );

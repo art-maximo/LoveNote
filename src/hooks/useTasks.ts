@@ -48,6 +48,16 @@ interface UpdateVariables {
   changes: TaskChanges;
 }
 
+// O banco carimba "completed_at" ao concluir (e limpa ao reabrir). A tela otimista
+// faz o mesmo, senão a tarefa cai num lugar errado da lista até a resposta chegar.
+function withCompletedAt(changes: TaskChanges): Partial<Task> {
+  const next: Partial<Task> = { ...changes };
+  if (changes.is_done !== undefined) {
+    next.completed_at = changes.is_done ? new Date().toISOString() : null;
+  }
+  return next;
+}
+
 export function useUpdateTask() {
   const queryClient = useQueryClient();
   const workspaceId = useWorkspaceId();
@@ -95,7 +105,7 @@ export function useUpdateTask() {
   async function forceMine(server: Task, changes: TaskChanges): Promise<void> {
     try {
       assertOnline();
-      queryClient.setQueryData<Task[]>(key, (old) => patchById(old, server.id, changes));
+      queryClient.setQueryData<Task[]>(key, (old) => patchById(old, server.id, withCompletedAt(changes)));
       const outcome = await save(server, changes, true);
       handleOutcome(outcome, server, changes);
     } catch (error) {
@@ -110,7 +120,7 @@ export function useUpdateTask() {
     onMutate: async ({ base, changes }) => {
       assertOnline();
       await queryClient.cancelQueries({ queryKey: key });
-      queryClient.setQueryData<Task[]>(key, (old) => patchById(old, base.id, changes));
+      queryClient.setQueryData<Task[]>(key, (old) => patchById(old, base.id, withCompletedAt(changes)));
     },
     onSuccess: (outcome, { base, changes }) => {
       handleOutcome(outcome, base, changes);

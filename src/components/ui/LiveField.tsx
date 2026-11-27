@@ -15,11 +15,18 @@ interface LiveFieldProps {
   allowEmpty?: boolean;
   // Somente leitura (sem permissão de edição).
   disabled?: boolean;
+  // Campo com borda e fundo sempre visíveis (como nos formulários do protótipo)
+  boxed?: boolean;
   className?: string;
 }
 
-const baseClass =
-  'w-full rounded-xl border border-transparent bg-transparent px-2.5 py-1.5 outline-none transition placeholder:text-stone-400 hover:border-stone-200 focus:border-rose-400 focus:bg-white focus:ring-4 focus:ring-rose-100 disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:border-transparent dark:placeholder:text-stone-500 dark:hover:border-stone-700 dark:focus:bg-stone-950 dark:focus:ring-rose-400/20';
+// Campo "discreto": a borda só aparece ao passar o mouse ou focar.
+const inlineClass =
+  'w-full rounded-xl border border-transparent bg-transparent px-2.5 py-1.5 outline-none transition placeholder:text-stone-400 hover:border-stone-200 focus:border-rose-400 focus:bg-white focus:ring-4 focus:ring-rose-500/15 disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:border-transparent dark:placeholder:text-stone-500 dark:hover:border-stone-700 dark:focus:bg-stone-950';
+
+// Campo de formulário, sempre com borda.
+const boxedClass =
+  'w-full rounded-xl border border-stone-300 bg-white px-3.5 py-3 outline-none transition placeholder:text-stone-400 focus:border-rose-400 focus:ring-4 focus:ring-rose-500/15 disabled:cursor-not-allowed disabled:opacity-70 dark:border-stone-700 dark:bg-stone-950/40 dark:placeholder:text-stone-500';
 
 // Campo que mostra sempre o valor mais recente (inclusive o que vem do Realtime)
 // enquanto você não está digitando. Ao digitar, guarda um rascunho local e
@@ -35,12 +42,14 @@ export function LiveField({
   placeholder,
   allowEmpty = false,
   disabled = false,
+  boxed = false,
   className = '',
 }: LiveFieldProps) {
   const [draft, setDraft] = useState<string | null>(null);
   const draftRef = useRef<string | null>(null);
   const startRef = useRef(value);
   const shown = draft ?? value;
+  const baseClass = boxed ? boxedClass : inlineClass;
 
   // Sempre apontam para as versões mais recentes (usadas ao desmontar).
   const commitRef = useRef(onCommit);

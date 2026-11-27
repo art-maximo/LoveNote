@@ -21,6 +21,12 @@ interface TaskListRowProps {
   onOpen?: () => void;
   // Botões extras à direita (ex.: editar e excluir)
   actions?: ReactNode;
+  // Mais respiro nas laterais e destaque ao passar o mouse (linhas dentro de um bloco)
+  inset?: boolean;
+  // A tarefa acabou de sair da lista e está se recolhendo
+  leaving?: boolean;
+  // A tarefa foi marcada agora e está se desvanecendo antes de mudar de lugar
+  fading?: boolean;
 }
 
 // Uma linha de tarefa, como no protótipo: quadradinho, título, prazo,
@@ -34,6 +40,9 @@ export function TaskListRow({
   to,
   onOpen,
   actions,
+  inset = false,
+  leaving = false,
+  fading = false,
 }: TaskListRowProps) {
   const overdue = isOverdue(task.due_date, task.is_done);
 
@@ -46,7 +55,7 @@ export function TaskListRow({
       : formatTaskDue(task.due_date);
   }
 
-  const titleClass = `block max-w-full truncate text-left text-[15px] font-semibold ${
+  const titleClass = `block max-w-full truncate text-left text-[15px] font-semibold transition-colors duration-300 ${
     task.is_done ? 'text-stone-400 line-through dark:text-stone-500' : ''
   }`;
 
@@ -66,7 +75,12 @@ export function TaskListRow({
   }
 
   return (
-    <li className="group flex items-center gap-3 px-1 py-4 sm:gap-4">
+    <li
+      data-flip-id={task.id}
+      className={`group flex items-center gap-3 py-4 transition sm:gap-4 ${
+        inset ? 'px-5 hover:bg-stone-50 dark:hover:bg-white/[0.03]' : 'px-1'
+      } ${leaving ? 'task-leaving' : ''} ${fading ? 'task-fading' : ''}`}
+    >
       <TaskCheckbox checked={task.is_done} disabled={!canToggle} onToggle={onToggle} />
 
       <div className="min-w-0 flex-1">

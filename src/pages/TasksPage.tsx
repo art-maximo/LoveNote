@@ -1,21 +1,48 @@
-import { useMemo, useState } from 'react';
-import { ListTodo } from 'lucide-react';
-import { NewTaskForm } from '../components/tasks/NewTaskForm';
+import { useMemo, useRef, useState } from 'react';
+import { CircleCheckBig, Lock, Pencil, Plus, Trash2 } from 'lucide-react';
+import { NewTaskModal } from '../components/tasks/NewTaskModal';
 import { TaskEditor } from '../components/tasks/TaskEditor';
 import type { TaskMember } from '../components/tasks/TaskEditor';
-import { TaskRow } from '../components/tasks/TaskRow';
+import { TaskFilterMenu } from '../components/tasks/TaskFilterMenu';
+import type { AssigneeFilter } from '../components/tasks/TaskFilterMenu';
+import { TaskListRow } from '../components/tasks/TaskListRow';
+import { Button } from '../components/ui/Button';
 import { EmptyState } from '../components/ui/EmptyState';
 import { ErrorState } from '../components/ui/ErrorState';
+import { PageHeader } from '../components/ui/PageHeader';
+import { SearchField } from '../components/ui/SearchField';
 import { Segmented } from '../components/ui/Segmented';
 import { Skeleton } from '../components/ui/Skeleton';
 import { useAuth } from '../hooks/useAuth';
-import { useCreateTask, useDeleteTask, useTasks, useUpdateTask } from '../hooks/useTasks';
+import { useFlip, useIntro, useLingering } from '../hooks/useListMotion';
+import { useDeleteTask, useTasks, useUpdateTask } from '../hooks/useTasks';
+import { pickAssignee } from '../lib/assignee';
 import { friendlyError } from '../lib/errors';
 import type { Task } from '../types';
+import { plural } from '../utils/plural';
 import { canEditTask, canToggleTask, compareTasks } from '../utils/tasks';
 
-type StatusFilter = 'pending' | 'done' | 'all';
-type AssigneeFilter = 'all' | 'mine' | 'partner';
+type StatusFilter = 'all' | 'pending' | 'done' | 'high';
+
+const STATUS_OPTIONS: Array<{ value: StatusFilter; label: string }> = [
+  { value: 'all', label: 'Todas' },
+  { value: 'pending', label: 'Pendentes' },
+  { value: 'done', label: 'Concluídas' },
+  { value: 'high', label: 'Alta' },
+];
+
+function matchesStatus(task: Task, status: StatusFilter): boolean {
+  switch (status) {
+    case 'pending':
+      return !task.is_done;
+    case 'done':
+      return task.is_done;
+    case 'high':
+      return task.priority === 'high';
+    default:
+      return true;
+  }
+}
 
 function matchesAssignee(
   task: Task,
@@ -28,34 +55,25 @@ function matchesAssignee(
   return true;
 }
 
-const EMPTY_MESSAGES: Record<StatusFilter, { title: string; description: string }> = {
-  pending: {
-    title: 'Nenhuma tarefa pendente',
-    description: 'Tudo em dia! Adicione uma nova tarefa no campo acima.',
-  },
-  done: {
-    title: 'Nenhuma tarefa concluída',
-    description: 'As tarefas que vocês concluírem aparecem aqui.',
-  },
-  all: {
-    title: 'Nenhuma tarefa',
-    description: 'Não há tarefas com esse filtro.',
-  },
-};
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
 export function TasksPage() {
   const { profile, partner } = useAuth();
   const tasksQuery = useTasks();
-  const createTask = useCreateTask();
   const updateTask = useUpdateTask();
   const deleteTask = useDeleteTask();
 
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>('pending');
+  const [search, setSearch] = useState('');
+  const [status, setStatus] = useState<StatusFilter>('all');
   const [assigneeFilter, setAssigneeFilter] = useState<AssigneeFilter>('all');
+  const [creating, setCreating] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  // Última tarefa marcada/desmarcada (ela reaparece suavemente no novo lugar)
+  const [toggledId, setToggledId] = useState<string | null>(null);
 
   const myId = profile?.id ?? null;
   const partnerId = partner?.id ?? null;
+  const tasks = tasksQuery.data;
 
   const members = useMemo<TaskMember[]>(() => {
     const list: TaskMember[] = [];
@@ -64,139 +82,183 @@ export function TasksPage() {
     return list;
   }, [profile, partner]);
 
-  const nameById = useMemo(
-    () => new Map(members.map((member): [string, string] => [member.id, member.name])),
-    [members],
+  // Números do topo (independem dos filtros)
+  const { pendingTotal, doneThisWeek } = useMemo(() => {
+    const all = tasks ?? [];
+    const weekAgo = Date.now() - WEEK_MS;
+    return {
+      pendingTotal: all.filter((task) => !task.is_done).length,
+      doneThisWeek: all.filter(
+        (task) =>
+          task.is_done &&
+          task.completed_at !== null &&
+          new Date(task.completed_at).getTime() >= weekAgo,
+      ).length,
+    };
+  }, [tasks]);
+
+  const visible = useMemo(() => {
+    const term = search.trim().toLowerCase();
+    return (tasks ?? [])
+      .filter((task) => matchesAssignee(task, assigneeFilter, myId, partnerId))
+      .filter((task) => matchesStatus(task, status))
+      .filter(
+        (task) =>
+          term === '' ||
+          task.title.toLowerCase().includes(term) ||
+          (task.description ?? '').toLowerCase().includes(term),
+      )
+      .sort(compareTasks);
+  }, [tasks, assigneeFilter, status, search, myId, partnerId]);
+
+  // Tarefa que sai da lista (ex.: concluída em "Pendentes") se recolhe devagar,
+  // e as que mudam de ordem deslizam até o novo lugar.
+  const motionKey = `${status}|${assigneeFilter}|${search}`;
+  const { rows, leavingIds, settlingRef, holding } = useLingering(visible, motionKey, (id) =>
+    tasks?.find((task) => task.id === id),
   );
-
-  const tasks = tasksQuery.data;
-
-  // Tarefas depois do filtro de responsável
-  const scoped = useMemo(
-    () =>
-      (tasks ?? []).filter((task) => matchesAssignee(task, assigneeFilter, myId, partnerId)),
-    [tasks, assigneeFilter, myId, partnerId],
-  );
-
-  const pendingCount = scoped.filter((task) => !task.is_done).length;
-  const doneCount = scoped.length - pendingCount;
-  const totalPending = (tasks ?? []).filter((task) => !task.is_done).length;
-
-  // Depois do filtro de status, já ordenadas
-  const visible = useMemo(
-    () =>
-      scoped
-        .filter((task) => {
-          if (statusFilter === 'pending') return !task.is_done;
-          if (statusFilter === 'done') return task.is_done;
-          return true;
-        })
-        .sort(compareTasks),
-    [scoped, statusFilter],
-  );
+  const listRef = useRef<HTMLUListElement>(null);
+  const intro = useIntro();
+  useFlip(listRef, motionKey, rows.map((task) => task.id).join(','), leavingIds.size, toggledId, settlingRef);
 
   const editingTask = tasks?.find((task) => task.id === editingId) ?? null;
-
-  const statusOptions: Array<{ value: StatusFilter; label: string }> = [
-    { value: 'pending', label: `Pendentes (${pendingCount})` },
-    { value: 'done', label: `Concluídas (${doneCount})` },
-    { value: 'all', label: 'Todas' },
-  ];
-
-  const assigneeOptions: Array<{ value: AssigneeFilter; label: string }> = [
-    { value: 'all', label: 'Todas' },
-    { value: 'mine', label: 'Minhas' },
-    { value: 'partner', label: partner ? `De ${partner.display_name}` : 'Do parceiro' },
-  ];
-
-  function handleCreate(title: string) {
-    createTask.mutate(title);
-    // Garante que a tarefa nova apareça na lista, mesmo com filtros ativos.
-    setStatusFilter('pending');
-    setAssigneeFilter('all');
-  }
-
-  const subtitle =
-    tasks === undefined
-      ? 'Carregando...'
-      : totalPending === 0
-        ? 'Nenhuma tarefa pendente'
-        : `${totalPending} ${totalPending === 1 ? 'tarefa pendente' : 'tarefas pendentes'}`;
+  const total = tasks?.length ?? 0;
 
   return (
-    <div>
-      <h1 className="text-2xl font-semibold tracking-tight">Tarefas</h1>
-      <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">{subtitle}</p>
+    <div className="space-y-8">
+      <PageHeader
+        title="Tarefas"
+        subtitle="Organizem as responsabilidades sem perder o ritmo."
+        action={
+          <Button icon={<Plus className="h-[18px] w-[18px]" />} onClick={() => setCreating(true)}>
+            Criar novo
+          </Button>
+        }
+      />
 
-      <div className="mt-6">
-        <NewTaskForm onCreate={handleCreate} />
-      </div>
-
-      <div className="mt-5 flex flex-wrap items-center gap-3">
-        <Segmented
-          ariaLabel="Filtrar por status"
-          value={statusFilter}
-          options={statusOptions}
-          onChange={setStatusFilter}
-        />
-        {partner && (
-          <Segmented
-            ariaLabel="Filtrar por responsável"
-            value={assigneeFilter}
-            options={assigneeOptions}
-            onChange={setAssigneeFilter}
+      <div className="space-y-4">
+        <div className="flex flex-wrap items-center gap-3">
+          <SearchField
+            className="min-w-0 flex-1 basis-64"
+            value={search}
+            onChange={setSearch}
+            placeholder="Buscar tarefas"
           />
+          <Segmented
+            ariaLabel="Filtrar tarefas"
+            value={status}
+            options={STATUS_OPTIONS}
+            onChange={setStatus}
+          />
+          <TaskFilterMenu
+            value={assigneeFilter}
+            onChange={setAssigneeFilter}
+            partnerName={partner?.display_name ?? null}
+          />
+        </div>
+
+        {tasks !== undefined && (
+          <p className="flex flex-wrap gap-x-6 gap-y-1 text-sm text-stone-500 dark:text-stone-400">
+            <span>
+              <span className="font-bold text-rose-600 dark:text-rose-400">{pendingTotal}</span>{' '}
+              {pendingTotal === 1 ? 'pendente' : 'pendentes'}
+            </span>
+            <span>{plural(doneThisWeek, 'concluída', 'concluídas')} esta semana</span>
+          </p>
         )}
       </div>
 
-      <div className="mt-4">
+      <section>
         {tasksQuery.isPending ? (
           <div className="space-y-2">
-            <Skeleton className="h-14" />
-            <Skeleton className="h-14" />
-            <Skeleton className="h-14" />
+            <Skeleton className="h-20" />
+            <Skeleton className="h-20" />
+            <Skeleton className="h-20" />
           </div>
         ) : tasksQuery.isError ? (
           <ErrorState
             message={friendlyError(tasksQuery.error, 'Não foi possível carregar as tarefas.')}
             onRetry={() => void tasksQuery.refetch()}
           />
-        ) : (tasks ?? []).length === 0 ? (
+        ) : total === 0 ? (
           <EmptyState
-            icon={ListTodo}
+            icon={CircleCheckBig}
             title="Nenhuma tarefa ainda"
-            description="Adicione a primeira no campo acima. Por exemplo: Reservar o restaurante."
-          />
-        ) : visible.length === 0 ? (
+            description="Criem a primeira. Por exemplo: Reservar o restaurante."
+          >
+            <Button onClick={() => setCreating(true)} icon={<Plus className="h-4 w-4" />}>
+              Criar tarefa
+            </Button>
+          </EmptyState>
+        ) : rows.length === 0 ? (
           <EmptyState
-            icon={ListTodo}
-            title={EMPTY_MESSAGES[statusFilter].title}
-            description={EMPTY_MESSAGES[statusFilter].description}
+            icon={CircleCheckBig}
+            title="Nada encontrado"
+            description="Nenhuma tarefa combina com esses filtros."
           />
         ) : (
-          <ul className="space-y-2">
-            {visible.map((task) => {
-              const assigneeName = task.assignee_id ? (nameById.get(task.assignee_id) ?? null) : null;
-              const ownerName = task.created_by ? (nameById.get(task.created_by) ?? null) : null;
+          <ul
+            ref={listRef}
+            className={`${intro ? 'stagger' : ''} relative divide-y divide-stone-200 overflow-hidden rounded-2xl border border-stone-200 bg-white dark:divide-stone-800 dark:border-stone-800 dark:bg-stone-900/40`}
+          >
+            {rows.map((task) => {
+              const assignee = pickAssignee(task, profile, partner);
+              const canEdit = canEditTask(task, myId);
               return (
-                <TaskRow
+                <TaskListRow
                   key={task.id}
                   task={task}
-                  assigneeName={assigneeName}
-                  assigneeIsMe={task.assignee_id === myId}
-                  locked={!canEditTask(task, myId)}
+                  inset
+                  leaving={leavingIds.has(task.id)}
+                  fading={holding && task.id === toggledId}
+                  assigneeName={assignee?.name ?? null}
+                  assigneeTone={assignee?.tone ?? 'partner'}
                   canToggle={canToggleTask(task, myId)}
-                  ownerName={ownerName}
-                  onToggle={() =>
-                    updateTask.mutate({ base: task, changes: { is_done: !task.is_done } })
-                  }
+                  onToggle={() => {
+                    const id = task.id;
+                    setToggledId(id);
+                    window.setTimeout(() => setToggledId((cur) => (cur === id ? null : cur)), 1500);
+                    updateTask.mutate({ base: task, changes: { is_done: !task.is_done } });
+                  }}
                   onOpen={() => setEditingId(task.id)}
+                  actions={
+                    <div className="flex shrink-0 items-center gap-1 md:opacity-0 md:transition md:focus-within:opacity-100 md:group-hover:opacity-100">
+                      {!canEdit && (
+                        <Lock
+                          className="mr-1 h-4 w-4 text-stone-400"
+                          aria-label="Somente leitura"
+                        />
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => setEditingId(task.id)}
+                        aria-label="Abrir tarefa"
+                        title="Abrir tarefa"
+                        className="flex h-9 w-9 items-center justify-center rounded-lg bg-rose-500/10 text-rose-600 transition hover:bg-rose-500/20 dark:text-rose-300"
+                      >
+                        <Pencil className="h-4 w-4" />
+                      </button>
+                      {canEdit && (
+                        <button
+                          type="button"
+                          onClick={() => deleteTask.mutate(task)}
+                          aria-label="Excluir tarefa"
+                          title="Excluir tarefa"
+                          className="flex h-9 w-9 items-center justify-center rounded-lg text-stone-400 transition hover:bg-stone-100 hover:text-rose-600 dark:hover:bg-white/5"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      )}
+                    </div>
+                  }
                 />
               );
             })}
           </ul>
         )}
-      </div>
+      </section>
+
+      <NewTaskModal open={creating} onClose={() => setCreating(false)} />
 
       <TaskEditor
         task={editingTask}

@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Trash2 } from 'lucide-react';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { LiveField } from '../ui/LiveField';
+import { MeetingEditor } from './MeetingEditor';
 import { TripEditor } from './TripEditor';
 import { WeeklyEditor } from './WeeklyEditor';
 import { useAuth } from '../../hooks/useAuth';
@@ -84,7 +85,7 @@ export function PlanEditor({ plan }: PlanEditorProps) {
         ariaLabel="Título do planejamento"
         value={plan.title}
         maxLength={200}
-        className="text-2xl font-semibold tracking-tight"
+        className="font-serif text-3xl font-bold tracking-tight"
         onFocusStart={() => {
           titleBaseRef.current = plan;
         }}
@@ -93,6 +94,7 @@ export function PlanEditor({ plan }: PlanEditorProps) {
 
       <div className="mt-6">
         {plan.type === 'trip' && <TripEditor plan={plan} onPatch={onPatch} />}
+        {plan.type === 'meeting' && <MeetingEditor plan={plan} onPatch={onPatch} />}
         {plan.type === 'weekly' && <WeeklyEditor plan={plan} onPatch={onPatch} />}
         {!info && (
           <p className="rounded-2xl border border-dashed border-stone-300 p-4 text-sm text-stone-500 dark:border-stone-700 dark:text-stone-400">

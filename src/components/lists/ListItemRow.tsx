@@ -33,7 +33,7 @@ export function ListItemRow({ item, onChange, onDelete }: ListItemRowProps) {
     <li
       ref={setNodeRef}
       style={style}
-      className={`rounded-xl border bg-white px-1.5 py-1.5 dark:bg-stone-900 ${
+      className={`rounded-xl border bg-white px-1.5 py-1.5 dark:bg-stone-900/60 ${
         isDragging
           ? 'relative z-10 border-rose-300 shadow-lg dark:border-rose-500/60'
           : 'border-stone-200 dark:border-stone-800'
@@ -65,7 +65,7 @@ export function ListItemRow({ item, onChange, onDelete }: ListItemRowProps) {
                 : 'border-stone-300 dark:border-stone-600'
             }`}
           >
-            {item.is_done && <Check className="h-3 w-3" strokeWidth={3} />}
+            {item.is_done && <Check className="animate-check-pop h-3 w-3" strokeWidth={3} />}
           </span>
         </button>
 

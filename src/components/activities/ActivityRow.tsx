@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
-import { activityIcon, activityLink, describeActivity } from '../../lib/activities';
+import { ActivityAvatar } from './ActivityAvatar';
+import { activityLink, describeActivity } from '../../lib/activities';
 import type { Activity } from '../../types/activity';
 import { formatTime } from '../../utils/dayLabel';
 
@@ -7,22 +8,23 @@ interface ActivityRowProps {
   activity: Activity;
   // Quem fez a ação ("Você", "Maria"...)
   actor: string;
+  // Nome real e cor do avatar de quem fez a ação
+  person: { name: string; tone: 'me' | 'partner' };
 }
 
-const rowClass = 'flex items-center gap-3 rounded-xl px-2 py-2.5';
+const rowClass = 'flex items-center gap-4 px-1 py-4';
 
-export function ActivityRow({ activity, actor }: ActivityRowProps) {
-  const Icon = activityIcon(activity.entity_type);
+export function ActivityRow({ activity, actor, person }: ActivityRowProps) {
   const link = activityLink(activity);
 
   const content = (
     <>
-      <span className="w-11 shrink-0 text-xs tabular-nums text-stone-400">
-        {formatTime(activity.created_at)}
-      </span>
-      <Icon className="h-4 w-4 shrink-0 text-stone-400" />
+      <ActivityAvatar name={person.name} tone={person.tone} entityType={activity.entity_type} />
       <span className="min-w-0 flex-1 break-words text-sm">
-        <span className="font-medium">{actor}</span> {describeActivity(activity)}
+        <span className="font-semibold">{actor}</span> {describeActivity(activity)}
+      </span>
+      <span className="shrink-0 text-xs tabular-nums text-stone-400 dark:text-stone-500">
+        {formatTime(activity.created_at)}
       </span>
     </>
   );
@@ -39,7 +41,7 @@ export function ActivityRow({ activity, actor }: ActivityRowProps) {
     <li>
       <Link
         to={link}
-        className={`${rowClass} transition hover:bg-stone-50 dark:hover:bg-stone-800/50`}
+        className={`${rowClass} transition hover:bg-stone-100/60 dark:hover:bg-white/5`}
       >
         {content}
       </Link>

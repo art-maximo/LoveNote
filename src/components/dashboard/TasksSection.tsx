@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Plus } from 'lucide-react';
 import { SectionHeader } from './SectionHeader';
@@ -6,6 +6,7 @@ import { TaskListRow } from '../tasks/TaskListRow';
 import { ErrorState } from '../ui/ErrorState';
 import { Skeleton } from '../ui/Skeleton';
 import { useAuth } from '../../hooks/useAuth';
+import { useFlip, useLingering } from '../../hooks/useListMotion';
 import { useUpdateTask, useTasks } from '../../hooks/useTasks';
 import { pickAssignee } from '../../lib/assignee';
 import { friendlyError } from '../../lib/errors';
@@ -56,6 +57,14 @@ export function TasksSection() {
     };
   }, [tasks]);
 
+  // Mesma despedida suave da tela de tarefas
+  const { rows, leavingIds, settlingRef, holding } = useLingering(view.rows, view.title, (id) =>
+    tasks?.find((task) => task.id === id),
+  );
+  const listRef = useRef<HTMLUListElement>(null);
+  const [toggledId, setToggledId] = useState<string | null>(null);
+  useFlip(listRef, view.title, rows.map((task) => task.id).join(','), leavingIds.size, toggledId, settlingRef);
+
   return (
     <section>
       <SectionHeader title={view.title} subtitle={view.subtitle} to="/tarefas" />
@@ -72,24 +81,29 @@ export function TasksSection() {
             message={friendlyError(query.error, 'Não foi possível carregar as tarefas.')}
             onRetry={() => void query.refetch()}
           />
-        ) : view.rows.length === 0 ? (
+        ) : rows.length === 0 ? (
           <p className="border-y border-stone-200 py-8 text-center text-sm text-stone-500 dark:border-stone-800 dark:text-stone-400">
             Nenhuma tarefa por aqui. Que tal criar a primeira?
           </p>
         ) : (
-          <ul className="divide-y divide-stone-200 border-y border-stone-200 dark:divide-stone-800 dark:border-stone-800">
-            {view.rows.map((task) => {
+          <ul ref={listRef} className="relative divide-y divide-stone-200 border-y border-stone-200 dark:divide-stone-800 dark:border-stone-800">
+            {rows.map((task) => {
               const assignee = pickAssignee(task, profile, partner);
               return (
                 <TaskListRow
                   key={task.id}
                   task={task}
+                  leaving={leavingIds.has(task.id)}
+                  fading={holding && task.id === toggledId}
                   assigneeName={assignee?.name ?? null}
                   assigneeTone={assignee?.tone ?? 'partner'}
                   canToggle={canToggleTask(task, myId)}
-                  onToggle={() =>
-                    updateTask.mutate({ base: task, changes: { is_done: !task.is_done } })
-                  }
+                  onToggle={() => {
+                    const id = task.id;
+                    setToggledId(id);
+                    window.setTimeout(() => setToggledId((cur) => (cur === id ? null : cur)), 1500);
+                    updateTask.mutate({ base: task, changes: { is_done: !task.is_done } });
+                  }}
                   to="/tarefas"
                 />
               );

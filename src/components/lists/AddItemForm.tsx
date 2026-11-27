@@ -28,13 +28,13 @@ export function AddItemForm({ onAdd }: AddItemFormProps) {
         placeholder="Adicionar item..."
         aria-label="Novo item"
         enterKeyHint="done"
-        className="min-w-0 flex-1 rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm outline-none transition placeholder:text-stone-400 focus:border-rose-400 focus:ring-4 focus:ring-rose-100 dark:border-stone-700 dark:bg-stone-900 dark:placeholder:text-stone-500 dark:focus:ring-rose-400/20"
+        className="min-w-0 flex-1 rounded-xl border border-stone-200 bg-white px-4 py-3 text-sm outline-none transition placeholder:text-stone-400 focus:border-rose-400 focus:ring-4 focus:ring-rose-500/15 dark:border-stone-800 dark:bg-stone-900/50 dark:placeholder:text-stone-500"
       />
       <button
         type="submit"
         disabled={text.trim() === ''}
         aria-label="Adicionar item"
-        className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-rose-500 text-white shadow-sm transition hover:bg-rose-600 disabled:cursor-not-allowed disabled:opacity-60"
+        className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-linear-to-b from-rose-500 to-rose-600 text-white shadow-glow transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
       >
         <Plus className="h-5 w-5" />
       </button>

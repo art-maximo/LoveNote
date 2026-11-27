@@ -109,7 +109,7 @@ export function ListDetailPage() {
       >
         <Link
           to="/listas"
-          className="rounded-xl bg-rose-500 px-4 py-2 text-sm font-medium text-white transition hover:bg-rose-600"
+          className="rounded-xl bg-linear-to-b from-rose-500 to-rose-600 px-5 py-3 text-sm font-semibold text-white shadow-glow transition hover:brightness-110"
         >
           Ver todas as listas
         </Link>
@@ -126,7 +126,7 @@ export function ListDetailPage() {
     <div>
       <Link
         to="/listas"
-        className="mb-3 inline-flex items-center gap-1 text-sm text-stone-500 transition hover:text-stone-800 dark:text-stone-400 dark:hover:text-stone-200"
+        className="mb-4 inline-flex items-center gap-1 text-sm text-stone-500 transition hover:text-stone-800 dark:text-stone-400 dark:hover:text-stone-200"
       >
         <ArrowLeft className="h-4 w-4" />
         Listas
@@ -137,7 +137,7 @@ export function ListDetailPage() {
           <InlineEditableText
             value={list.title}
             ariaLabel="Nome da lista"
-            className="text-2xl font-semibold tracking-tight"
+            className="font-serif text-3xl font-bold tracking-tight md:text-4xl"
             onStart={() => {
               listBaseRef.current = list;
             }}
@@ -145,7 +145,15 @@ export function ListDetailPage() {
               renameList.mutate({ base: listBaseRef.current ?? list, title })
             }
           />
-          <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">{summary}</p>
+          <p className="mt-2 text-sm text-stone-500 dark:text-stone-400">{summary}</p>
+          {items.length > 0 && (
+            <div className="mt-3 h-1 max-w-xs overflow-hidden rounded-full bg-stone-200 dark:bg-stone-800">
+              <div
+                className="h-full rounded-full bg-linear-to-r from-rose-400 to-rose-500 transition-all"
+                style={{ width: `${Math.round((doneCount / items.length) * 100)}%` }}
+              />
+            </div>
+          )}
         </div>
         <button
           type="button"
@@ -158,7 +166,7 @@ export function ListDetailPage() {
         </button>
       </div>
 
-      <div className="mt-6">
+      <div className="mt-8">
         <AddItemForm onAdd={(text) => addItem.mutate({ listId: list.id, text })} />
       </div>
 

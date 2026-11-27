@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import type { Note } from '../../types';
-import { formatDateTime } from '../../utils/dates';
+import { noteAccent } from '../../utils/noteAccent';
+import { formatRelative } from '../../utils/relativeTime';
 
 interface NoteCardProps {
   note: Note;
@@ -8,21 +9,23 @@ interface NoteCardProps {
   editorName: string;
 }
 
+// Cartão de anotação do protótipo: faixa colorida na lateral, título e prévia.
 export function NoteCard({ note, editorName }: NoteCardProps) {
   const title = note.title.trim() === '' ? 'Sem título' : note.title;
-  const snippet = note.content.replace(/\s+/g, ' ').trim().slice(0, 140);
+  const snippet = note.content.replace(/\s+/g, ' ').trim();
+  const accent = noteAccent(note.id);
 
   return (
     <Link
       to={`/notas/${note.id}`}
-      className="block rounded-2xl border border-stone-200 bg-white p-4 transition hover:border-rose-300 hover:shadow-sm focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-rose-200 dark:border-stone-800 dark:bg-stone-900 dark:hover:border-rose-500/50 dark:focus-visible:ring-rose-400/30"
+      className={`flex min-h-44 flex-col rounded-2xl border border-l-4 border-stone-200 ${accent.border} bg-white p-5 transition hover:shadow-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-rose-500/20 dark:border-stone-800 dark:bg-stone-900/60`}
     >
-      <h2 className="truncate font-medium">{title}</h2>
-      <p className="mt-1 line-clamp-2 min-h-10 break-words text-sm text-stone-500 dark:text-stone-400">
+      <h2 className="truncate font-serif text-lg font-bold tracking-tight">{title}</h2>
+      <p className="mt-2 line-clamp-4 break-words text-sm text-stone-500 dark:text-stone-400">
         {snippet === '' ? 'Anotação vazia' : snippet}
       </p>
-      <p className="mt-3 text-xs text-stone-400 dark:text-stone-500">
-        {formatDateTime(note.updated_at)} · {editorName}
+      <p className="mt-auto pt-4 text-xs text-stone-400 dark:text-stone-500">
+        Editada {formatRelative(note.updated_at)} · {editorName}
       </p>
     </Link>
   );

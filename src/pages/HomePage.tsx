@@ -21,7 +21,7 @@ export function HomePage() {
   });
 
   return (
-    <div className="space-y-10">
+    <div className="stagger space-y-10">
       <header className="flex items-start justify-between gap-4">
         <div className="min-w-0">
           <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-rose-600 dark:text-rose-400">
