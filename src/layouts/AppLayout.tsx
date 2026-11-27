@@ -69,7 +69,7 @@ function Shell() {
 
         {/* A lista de páginas rola sozinha se a janela for baixa */}
         <nav
-          className={`mt-6 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto overflow-x-hidden pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
+          className={`mt-6 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto overflow-x-hidden overscroll-contain pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
             collapsed ? 'px-3' : 'px-4'
           }`}
           aria-label="Navegação principal"
